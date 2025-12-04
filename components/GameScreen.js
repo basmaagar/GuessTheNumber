@@ -1,46 +1,37 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, Button, StyleSheet, Alert } from 'react-native';
 
-// --- LOGIQUE DU JEU ---
-
-// Génère un nombre aléatoire à 4 chiffres (entre 1000 et 9999)
 const generateSecretNumber = () => {
     let num = Math.floor(1000 + Math.random() * 9000); 
     return num.toString(); 
 };
-
-// Compare la tentative (guess) avec le nombre secret et retourne le feedback
 const checkGuess = (secret, guess) => {
     const feedbackArray = [];
     for (let i = 0; i < 4; i++) {
-        // IMPORTANT: On utilise parseInt pour comparer les valeurs numériques
         const guessDigit = parseInt(guess[i]);
         const secretDigit = parseInt(secret[i]);
         
         if (guessDigit === secretDigit) {
-            feedbackArray.push('*'); // Chiffre correct à la bonne position
+            feedbackArray.push('*'); 
         } else if (guessDigit > secretDigit) {
-            feedbackArray.push('+'); // Chiffre trop grand
+            feedbackArray.push('+'); 
         } else {
-            feedbackArray.push('-'); // Chiffre trop petit
+            feedbackArray.push('-'); 
         }
     }
     return feedbackArray;
 };
 
-// --- COMPOSANT ÉCRAN DE JEU ---
-
 export default function GameScreen() {
-    // État du jeu
+
     const [secretNumber, setSecretNumber] = useState(generateSecretNumber());
     const [guess, setGuess] = useState('');
     const [attempts, setAttempts] = useState(0);
     const [currentFeedback, setCurrentFeedback] = useState([]); 
-    const [gameStatus, setGameStatus] = useState('playing'); // 'playing' ou 'won'
+    const [gameStatus, setGameStatus] = useState('playing'); 
 
     const handleGuess = () => {
         if (guess.length !== 4) {
-            // Afficher une alerte mais ne pas incrémenter le compteur
             Alert.alert("Erreur", "Veuillez entrer un nombre de 4 chiffres.");
             return;
         }
@@ -51,29 +42,20 @@ export default function GameScreen() {
         }
 
         const feedbackArray = checkGuess(secretNumber, guess);
-        
-        // 1. Mise à jour du Compteur de Tentatives
         setAttempts(attempts + 1); 
-        
-        // 2. Mise à jour du Feedback Affiché
         setCurrentFeedback(feedbackArray);
-        
-        // 3. Condition de Victoire
         if (feedbackArray.join('') === '****') {
             setGameStatus('won');
             Alert.alert(
                 "VICTOIRE !",
-                `Félicitations! Vous avez trouvé le nombre ${secretNumber} en ${attempts} tentatives.`,
-                // Utilisez une fonction fléchée pour réinitialiser le jeu après l'alerte
+                `Félicitations! vous avez trouvé le nombre ${secretNumber} en ${attempts} tentatives.`,
                 [{ text: "Nouvelle Partie", onPress: resetGame }]
             );
         }
-
-        // 4. Effacer l'input pour la prochaine tentative
-        setGuess('');
+                setGuess('');
     };
     
-    // Fonction pour réinitialiser le jeu
+    
     const resetGame = () => {
         setSecretNumber(generateSecretNumber());
         setGuess('');
@@ -103,7 +85,6 @@ export default function GameScreen() {
             <Button 
                 title="Vérifier" 
                 onPress={handleGuess} 
-                // Correct: utilisation d'une valeur booléenne
                 disabled={gameStatus === 'won' || guess.length !== 4} 
             />
             
@@ -114,8 +95,6 @@ export default function GameScreen() {
                 onPress={resetGame} 
                 color="#FF9800"
             />
-
-            {/* Affichage du Feedback de la dernière tentative */}
             {currentFeedback.length > 0 && (
                 <View style={styles.feedbackContainer}>
                     <Text style={styles.feedbackLabel}>Résultat de la dernière tentative:</Text>
